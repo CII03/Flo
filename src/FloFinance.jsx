@@ -43,7 +43,6 @@ const fmt = (n) => "₦" + Math.abs(n).toLocaleString("en-NG", { minimumFraction
 const getCat = (type, id) => CATEGORIES[type]?.find(c => c.id === id) || { label: id, icon: "•" };
 const fmtDate = (d) => new Date(d).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
 
-
 function DonutChart({ transactions }) {
   const expenses = transactions.filter(t => t.type === "expense");
   const total = expenses.reduce((s, t) => s + t.amount, 0);
@@ -74,8 +73,8 @@ function DonutChart({ transactions }) {
   );
 
   return (
-    <div style={{ display: "flex", gap: 32, alignItems: "center" }}>
-      <div style={{ flexShrink: 0 }}>
+    <div className="donut-wrap">
+      <div style={{ flexShrink: 0, display: "flex", justifyContent: "center" }}>
         <svg width={200} height={200}>
           <circle cx={cx} cy={cy} r={R} fill="none" stroke="#f1f5f9" strokeWidth={sw} />
           {slices.map(s => (
@@ -98,7 +97,7 @@ function DonutChart({ transactions }) {
         </svg>
       </div>
 
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 14, minWidth: 0 }}>
         {segments.slice(0, 5).map(({ cat, amt, pct }) => {
           const meta = getCat("expense", cat);
           return (
@@ -135,7 +134,7 @@ function StatCard({ label, value, sub, positive, icon, accent }) {
         <span style={{ fontSize: 11, color: "#94a3b8", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600 }}>{label}</span>
         <div style={{ width: 38, height: 38, borderRadius: 11, background: accent + "18", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>{icon}</div>
       </div>
-      <p style={{ fontFamily: "'Fraunces', serif", fontSize: 34, fontWeight: 700, color: "#0f1623", lineHeight: 1, letterSpacing: "-0.02em" }}>{value}</p>
+      <p style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(24px, 4vw, 34px)", fontWeight: 700, color: "#0f1623", lineHeight: 1, letterSpacing: "-0.02em" }}>{value}</p>
       <p style={{ fontSize: 12, marginTop: 8, color: positive === true ? "#10b981" : positive === false ? "#ef4444" : "#94a3b8", fontWeight: 500 }}>{sub}</p>
     </div>
   );
@@ -148,7 +147,7 @@ function TxRow({ t, onDelete }) {
 
   return (
     <div style={{
-      display: "flex", alignItems: "center", gap: 16, padding: "16px 20px",
+      display: "flex", alignItems: "center", gap: 12, padding: "14px 16px",
       borderRadius: 16, background: "#fff", border: "1px solid #f1f5f9",
       transition: "box-shadow 0.2s ease, border-color 0.2s ease",
     }}
@@ -156,32 +155,25 @@ function TxRow({ t, onDelete }) {
       onMouseLeave={e => { e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.borderColor = "#f1f5f9"; }}
     >
       <div style={{
-        width: 46, height: 46, borderRadius: 13, flexShrink: 0,
-        background: color + "15", display: "flex", alignItems: "center",
-        justifyContent: "center", fontSize: 21,
+        width: 42, height: 42, borderRadius: 12, flexShrink: 0,
+        background: color + "15", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 19,
       }}>{meta.icon}</div>
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontSize: 14, fontWeight: 600, color: "#0f1623", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.label}</p>
-        <p style={{ fontSize: 12, color: "#94a3b8", marginTop: 3 }}>{meta.label} · {fmtDate(t.date)}</p>
+        <p style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>{meta.label} · {fmtDate(t.date)}</p>
       </div>
 
       <div style={{ textAlign: "right", flexShrink: 0 }}>
-        <p style={{
-          fontFamily: "'Fraunces', serif", fontSize: 18, fontWeight: 700,
-          color: isIncome ? "#10b981" : "#ef4444", letterSpacing: "-0.01em",
-        }}>
+        <p style={{ fontFamily: "'Fraunces', serif", fontSize: 16, fontWeight: 700, color: isIncome ? "#10b981" : "#ef4444", letterSpacing: "-0.01em" }}>
           {isIncome ? "+" : "−"}{fmt(t.amount)}
         </p>
-        <span style={{
-          fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase",
-          color: isIncome ? "#10b981" : "#ef4444", opacity: 0.6,
-        }}>{t.type}</span>
+        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: isIncome ? "#10b981" : "#ef4444", opacity: 0.6 }}>{t.type}</span>
       </div>
 
       {onDelete && (
         <button onClick={() => onDelete(t.id)} style={{
-          width: 34, height: 34, borderRadius: 9, border: "1px solid #f1f5f9",
+          width: 32, height: 32, borderRadius: 9, border: "1px solid #f1f5f9",
           background: "none", cursor: "pointer", color: "#cbd5e1",
           display: "flex", alignItems: "center", justifyContent: "center",
           fontSize: 18, transition: "all 0.2s", flexShrink: 0, fontFamily: "inherit",
@@ -213,7 +205,7 @@ function AddForm({ onAdd }) {
   };
 
   const field = {
-    width: "100%", padding: "15px 18px",
+    width: "100%", padding: "14px 16px",
     border: "1.5px solid #e2e8f0", borderRadius: 13,
     fontSize: 15, fontFamily: "'Figtree', sans-serif",
     background: "#fff", color: "#0f1623", outline: "none",
@@ -227,17 +219,17 @@ function AddForm({ onAdd }) {
     <div style={{ maxWidth: 580 }}>
       <div style={{ marginBottom: 36 }}>
         <p style={{ fontSize: 12, color: "#94a3b8", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600, marginBottom: 6 }}>Record</p>
-        <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: 34, fontWeight: 700, color: "#0f1623", letterSpacing: "-0.02em" }}>Add Entry</h1>
+        <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(26px, 5vw, 34px)", fontWeight: 700, color: "#0f1623", letterSpacing: "-0.02em" }}>Add Entry</h1>
       </div>
 
-      <div style={{ background: "#fff", borderRadius: 24, padding: "40px", border: "1px solid #f1f5f9", boxShadow: "0 4px 32px #0000000c" }}>
+      <div style={{ background: "#fff", borderRadius: 24, padding: "32px 24px", border: "1px solid #f1f5f9", boxShadow: "0 4px 32px #0000000c" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, background: "#f8fafc", borderRadius: 14, padding: 6, marginBottom: 36 }}>
           {["expense", "income"].map(t => (
             <button key={t} onClick={() => { setType(t); setCategory(CATEGORIES[t][0].id); }}
               style={{
-                padding: "13px", border: "none", borderRadius: 10, cursor: "pointer",
-                fontFamily: "'Figtree', sans-serif", fontSize: 14, fontWeight: 700,
-                letterSpacing: "0.02em", transition: "all 0.25s ease",
+                padding: "12px", border: "none", borderRadius: 10, cursor: "pointer",
+                fontFamily: "'Figtree', sans-serif", fontSize: 14, fontWeight: 700, letterSpacing: "0.02em",
+                transition: "all 0.25s ease",
                 background: type === t ? (t === "income" ? "#10b981" : "#ef4444") : "transparent",
                 color: type === t ? "#fff" : "#94a3b8",
                 boxShadow: type === t ? "0 4px 14px " + (t === "income" ? "#10b98135" : "#ef444435") : "none",
@@ -247,9 +239,9 @@ function AddForm({ onAdd }) {
           ))}
         </div>
 
-        <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+        <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div>
-            <label style={{ fontSize: 11, color: "#64748b", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, display: "block", marginBottom: 14 }}>Category</label>
+            <label style={{ fontSize: 11, color: "#64748b", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, display: "block", marginBottom: 12 }}>Category</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {cats.map(c => {
                 const active = category === c.id;
@@ -257,13 +249,12 @@ function AddForm({ onAdd }) {
                 return (
                   <button key={c.id} type="button" onClick={() => setCategory(c.id)}
                     style={{
-                      padding: "9px 18px", borderRadius: 11,
+                      padding: "8px 14px", borderRadius: 11,
                       border: `1.5px solid ${active ? col : "#e2e8f0"}`,
                       background: active ? col + "12" : "#fff",
                       color: active ? col : "#64748b",
                       fontSize: 13, fontWeight: 600, cursor: "pointer",
-                      fontFamily: "'Figtree', sans-serif",
-                      transition: "all 0.2s ease",
+                      fontFamily: "'Figtree', sans-serif", transition: "all 0.2s ease",
                       boxShadow: active ? `0 0 0 3px ${col}18` : "none",
                     }}>
                     {c.icon} {c.label}
@@ -275,25 +266,22 @@ function AddForm({ onAdd }) {
 
           <div>
             <label style={{ fontSize: 11, color: "#64748b", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, display: "block", marginBottom: 10 }}>Description</label>
-            <input style={field} placeholder="e.g. Monthly salary, Shoprite groceries..." value={label}
-              onChange={e => setLabel(e.target.value)} onFocus={focus} onBlur={blur} required />
+            <input style={field} placeholder="e.g. Monthly salary, Shoprite groceries..." value={label} onChange={e => setLabel(e.target.value)} onFocus={focus} onBlur={blur} required />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
             <div>
               <label style={{ fontSize: 11, color: "#64748b", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, display: "block", marginBottom: 10 }}>Amount (₦)</label>
-              <input style={field} type="number" placeholder="0.00" value={amount}
-                onChange={e => setAmount(e.target.value)} onFocus={focus} onBlur={blur} required min="1" />
+              <input style={field} type="number" placeholder="0.00" value={amount} onChange={e => setAmount(e.target.value)} onFocus={focus} onBlur={blur} required min="1" />
             </div>
             <div>
               <label style={{ fontSize: 11, color: "#64748b", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, display: "block", marginBottom: 10 }}>Date</label>
-              <input style={field} type="date" value={date}
-                onChange={e => setDate(e.target.value)} onFocus={focus} onBlur={blur} />
+              <input style={field} type="date" value={date} onChange={e => setDate(e.target.value)} onFocus={focus} onBlur={blur} />
             </div>
           </div>
 
           <button type="submit" style={{
-            padding: "17px", background: done ? "#10b981" : "#6366f1", color: "#fff",
+            padding: "16px", background: done ? "#10b981" : "#6366f1", color: "#fff",
             border: "none", borderRadius: 13, fontSize: 15, fontWeight: 700,
             cursor: "pointer", fontFamily: "'Figtree', sans-serif", letterSpacing: "0.02em",
             transition: "all 0.25s ease",
@@ -315,16 +303,16 @@ function Dashboard({ transactions, onNavigate }) {
   const sorted = [...transactions].sort((a, b) => new Date(b.date) - new Date(a.date));
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: 16 }}>
         <div>
           <p style={{ fontSize: 12, color: "#94a3b8", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600, marginBottom: 6 }}>June 2025 · Overview</p>
-          <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: 36, fontWeight: 700, color: "#0f1623", letterSpacing: "-0.02em" }}>
+          <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(24px, 5vw, 36px)", fontWeight: 700, color: "#0f1623", letterSpacing: "-0.02em" }}>
             Good morning, Nancy ✦
           </h1>
         </div>
         <button onClick={() => onNavigate("add")} style={{
-          padding: "13px 26px", background: "#6366f1", color: "#fff", border: "none",
+          padding: "12px 22px", background: "#6366f1", color: "#fff", border: "none",
           borderRadius: 13, fontSize: 14, fontWeight: 700, cursor: "pointer",
           fontFamily: "'Figtree', sans-serif", boxShadow: "0 4px 20px #6366f135",
           letterSpacing: "0.02em", transition: "all 0.2s ease",
@@ -334,23 +322,23 @@ function Dashboard({ transactions, onNavigate }) {
         >+ Add Entry</button>
       </div>
 
-      <div className="stats-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
-        <StatCard label="Net Balance" value={fmt(balance)} sub={`${rate}% savings rate this month`} positive={balance >= 0} icon="◈" accent="#6366f1" />
-        <StatCard label="Total Income" value={fmt(income)} sub={`${transactions.filter(t => t.type === "income").length} income entries`} positive={true} icon="↑" accent="#10b981" />
-        <StatCard label="Total Expenses" value={fmt(expenses)} sub={`${transactions.filter(t => t.type === "expense").length} expense entries`} positive={false} icon="↓" accent="#ef4444" />
+      <div className="flo-stats-grid">
+        <StatCard label="Net Balance" value={fmt(balance)} sub={`${rate}% savings rate`} positive={balance >= 0} icon="◈" accent="#6366f1" />
+        <StatCard label="Total Income" value={fmt(income)} sub={`${transactions.filter(t => t.type === "income").length} entries`} positive={true} icon="↑" accent="#10b981" />
+        <StatCard label="Total Expenses" value={fmt(expenses)} sub={`${transactions.filter(t => t.type === "expense").length} entries`} positive={false} icon="↓" accent="#ef4444" />
       </div>
 
-      <div className="dash-grid" style={{ display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: 20 }}>
-        <div style={{ background: "#fff", borderRadius: 24, padding: "32px", border: "1px solid #f1f5f9", boxShadow: "0 2px 16px #0000000a" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 28 }}>
+      <div className="flo-dash-grid">
+        <div style={{ background: "#fff", borderRadius: 24, padding: "28px 24px", border: "1px solid #f1f5f9", boxShadow: "0 2px 16px #0000000a" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0f1623", letterSpacing: "-0.01em" }}>Spending Breakdown</h2>
             <span style={{ fontSize: 11, color: "#94a3b8", letterSpacing: "0.08em", textTransform: "uppercase", fontWeight: 600 }}>This month</span>
           </div>
           <DonutChart transactions={transactions} />
         </div>
 
-        <div style={{ background: "#fff", borderRadius: 24, padding: "32px", border: "1px solid #f1f5f9", boxShadow: "0 2px 16px #0000000a" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+        <div style={{ background: "#fff", borderRadius: 24, padding: "28px 24px", border: "1px solid #f1f5f9", boxShadow: "0 2px 16px #0000000a" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, color: "#0f1623", letterSpacing: "-0.01em" }}>Recent</h2>
             <button onClick={() => onNavigate("transactions")} style={{
               background: "#f8fafc", border: "none", cursor: "pointer", padding: "7px 14px",
@@ -365,19 +353,18 @@ function Dashboard({ transactions, onNavigate }) {
 
       <div style={{
         background: "linear-gradient(135deg, #6366f1 0%, #4338ca 100%)",
-        borderRadius: 24, padding: "34px 40px",
+        borderRadius: 24, padding: "28px 28px",
         display: "flex", justifyContent: "space-between", alignItems: "center",
-        flexWrap: "wrap", gap: 20, boxShadow: "0 8px 40px #6366f120",
+        flexWrap: "wrap", gap: 16, boxShadow: "0 8px 40px #6366f120",
         position: "relative", overflow: "hidden",
       }}>
-        <div style={{ position: "absolute", right: -40, top: -40, width: 200, height: 200, background: "#ffffff07", borderRadius: "50%" }} />
-        <div style={{ position: "absolute", right: 80, bottom: -50, width: 140, height: 140, background: "#ffffff05", borderRadius: "50%" }} />
+        <div style={{ position: "absolute", right: -40, top: -40, width: 200, height: 200, background: "#ffffff07", borderRadius: "50%", pointerEvents: "none" }} />
         <div style={{ position: "relative" }}>
-          <p style={{ fontFamily: "'Fraunces', serif", fontSize: 22, fontWeight: 700, color: "#fff", marginBottom: 6, letterSpacing: "-0.01em" }}>Every naira tells a story.</p>
+          <p style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(17px, 3vw, 22px)", fontWeight: 700, color: "#fff", marginBottom: 6, letterSpacing: "-0.01em" }}>Every naira tells a story.</p>
           <p style={{ fontSize: 14, color: "#a5b4fc", fontWeight: 400 }}>Keep your entries current for accurate insights.</p>
         </div>
         <button onClick={() => onNavigate("add")} style={{
-          padding: "14px 30px", background: "#fff", color: "#6366f1", border: "none",
+          padding: "13px 24px", background: "#fff", color: "#6366f1", border: "none",
           borderRadius: 13, fontSize: 14, fontWeight: 800, cursor: "pointer",
           fontFamily: "'Figtree', sans-serif", letterSpacing: "0.02em",
           transition: "transform 0.2s ease", position: "relative",
@@ -396,10 +383,10 @@ function TransactionsPage({ transactions, onDelete }) {
   const expenses = transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div>
         <p style={{ fontSize: 12, color: "#94a3b8", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 600, marginBottom: 6 }}>All Entries</p>
-        <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: 34, fontWeight: 700, color: "#0f1623", letterSpacing: "-0.02em" }}>Transactions</h1>
+        <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(26px, 5vw, 34px)", fontWeight: 700, color: "#0f1623", letterSpacing: "-0.02em" }}>Transactions</h1>
       </div>
 
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
@@ -408,9 +395,9 @@ function TransactionsPage({ transactions, onDelete }) {
           { label: "Income", count: transactions.filter(t => t.type === "income").length, val: fmt(income), color: "#10b981", bg: "#10b9810e" },
           { label: "Expenses", count: transactions.filter(t => t.type === "expense").length, val: fmt(expenses), color: "#ef4444", bg: "#ef44440e" },
         ].map(f => (
-          <div key={f.label} style={{ padding: "12px 20px", background: f.bg, borderRadius: 13, display: "flex", alignItems: "center", gap: 10 }}>
+          <div key={f.label} style={{ padding: "10px 16px", background: f.bg, borderRadius: 13, display: "flex", alignItems: "center", gap: 8 }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: "#0f1623" }}>{f.label}</span>
-            <span style={{ fontSize: 12, background: f.color + "25", color: f.color, borderRadius: 999, padding: "2px 10px", fontWeight: 800 }}>{f.count}</span>
+            <span style={{ fontSize: 12, background: f.color + "25", color: f.color, borderRadius: 999, padding: "2px 8px", fontWeight: 800 }}>{f.count}</span>
             {f.val && <span style={{ fontFamily: "'Fraunces', serif", fontSize: 14, fontWeight: 700, color: f.color }}>{f.val}</span>}
           </div>
         ))}
@@ -436,6 +423,7 @@ export default function FloFinance() {
   const [txs, setTxs] = useState(SEED);
   const [active, setActive] = useState("dashboard");
   const [nid, setNid] = useState(200);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const add = entry => { setTxs(p => [...p, { ...entry, id: nid }]); setNid(n => n + 1); setActive("transactions"); };
   const del = id => setTxs(p => p.filter(t => t.id !== id));
@@ -444,103 +432,168 @@ export default function FloFinance() {
   const expenses = txs.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
   const balance = income - expenses;
 
+  const handleNav = (id) => {
+    setActive(id);
+    setMobileNavOpen(false);
+  };
+
   return (
-    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "'Figtree', sans-serif", background: "#f8fafc" }}>
+    <div style={{ minHeight: "100vh", fontFamily: "'Figtree', sans-serif", background: "#f8fafc" }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700;800&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         ::selection { background: #6366f1; color: #fff; }
         input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
-        @media (max-width: 680px) {
-          .flo-sidebar { width: 72px !important; padding: 28px 14px !important; }
-          .hide-sm { display: none !important; }
-          .flo-main { padding: 28px 16px !important; }
-          .stats-grid { grid-template-columns: 1fr !important; }
-          .dash-grid { grid-template-columns: 1fr !important; }
+
+        .donut-wrap { display: flex; gap: 28px; align-items: center; }
+
+        .flo-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+        .flo-dash-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+
+        .flo-sidebar {
+          width: 264px; background: #0f1623;
+          display: flex; flex-direction: column;
+          padding: 40px 22px; flex-shrink: 0;
+          position: sticky; top: 0; height: 100vh; overflow: hidden;
+        }
+
+        .flo-main { flex: 1; padding: 40px 36px; overflow-y: auto; max-height: 100vh; }
+
+        .flo-root { display: flex; }
+
+        .flo-bottom-nav { display: none; }
+        .flo-mobile-header { display: none; }
+
+        @media (max-width: 768px) {
+          .flo-sidebar { display: none; }
+
+          .flo-root { display: block; }
+
+          .flo-mobile-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; background: #0f1623;
+            position: sticky; top: 0; z-index: 50;
+          }
+          .flo-bottom-nav {
+            display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+            background: #0f1623; border-top: 1px solid #1a2540;
+            z-index: 50; padding-bottom: env(safe-area-inset-bottom);
+          }
+
+          .flo-main {
+            padding: 24px 16px 100px;
+            max-height: none; overflow-y: visible;
+          }
+
+          .flo-stats-grid { grid-template-columns: 1fr; }
+          .flo-dash-grid { grid-template-columns: 1fr; }
+          .donut-wrap { flex-direction: column; align-items: center; }
+        }
+
+        @media (min-width: 480px) and (max-width: 768px) {
+          .flo-stats-grid { grid-template-columns: 1fr 1fr; }
         }
       `}</style>
 
-      <aside className="flo-sidebar" style={{
-        width: 264, background: "#0f1623",
-        display: "flex", flexDirection: "column",
-        padding: "40px 22px", flexShrink: 0,
-        position: "sticky", top: 0, height: "100vh", overflow: "hidden",
-      }}>
-        <div className="hide-sm" style={{ marginBottom: 48 }}>
-          <p style={{ fontFamily: "'Fraunces', serif", fontSize: 30, fontWeight: 700, color: "#f8fafc", letterSpacing: "-0.02em" }}>
-            flo<span style={{ color: "#6366f1" }}>.</span>
-          </p>
-          <p style={{ fontSize: 10, color: "#1e3a5f", letterSpacing: "0.14em", textTransform: "uppercase", marginTop: 4, fontWeight: 700 }}>Finance Tracker</p>
-        </div>
-
-        <div className="hide-sm" style={{
-          background: "linear-gradient(145deg, #1a2540 0%, #111d30 100%)",
-          borderRadius: 20, padding: "24px 20px", marginBottom: 36,
-          border: "1px solid #1e3050", position: "relative", overflow: "hidden",
-        }}>
-          <div style={{ position: "absolute", top: -20, right: -20, width: 90, height: 90, background: "#6366f118", borderRadius: "50%" }} />
-          <p style={{ fontSize: 10, color: "#2d4a6a", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Net Balance</p>
-          <p style={{
-            fontFamily: "'Fraunces', serif", fontSize: 28, fontWeight: 700,
-            letterSpacing: "-0.02em", color: balance >= 0 ? "#818cf8" : "#f87171", marginBottom: 20,
-          }}>
+      <div className="flo-mobile-header">
+        <p style={{ fontFamily: "'Fraunces', serif", fontSize: 24, fontWeight: 700, color: "#f8fafc", letterSpacing: "-0.02em" }}>
+          flo<span style={{ color: "#6366f1" }}>.</span>
+        </p>
+        <div style={{ textAlign: "right" }}>
+          <p style={{ fontSize: 11, color: "#94a3b8", letterSpacing: "0.08em", textTransform: "uppercase" }}>Balance</p>
+          <p style={{ fontFamily: "'Fraunces', serif", fontSize: 18, fontWeight: 700, color: balance >= 0 ? "#818cf8" : "#f87171", letterSpacing: "-0.01em" }}>
             {balance >= 0 ? "" : "−"}{fmt(balance)}
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            {[{ label: "In", val: fmt(income), color: "#34d399" }, { label: "Out", val: fmt(expenses), color: "#f87171" }].map(r => (
-              <div key={r.label} style={{ background: "#0f1623", borderRadius: 11, padding: "11px 13px" }}>
-                <p style={{ fontSize: 10, color: "#2d4a6a", letterSpacing: "0.1em", fontWeight: 700 }}>{r.label}</p>
-                <p style={{ fontFamily: "'Fraunces', serif", fontSize: 14, fontWeight: 700, color: r.color, marginTop: 4 }}>{r.val}</p>
-              </div>
-            ))}
-          </div>
         </div>
+      </div>
 
-        <nav style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
-          <p className="hide-sm" style={{ fontSize: 10, color: "#1e3050", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12, paddingLeft: 14 }}>Navigation</p>
-          {NAV.map(item => {
-            const on = active === item.id;
-            return (
-              <button key={item.id} onClick={() => setActive(item.id)} style={{
-                display: "flex", alignItems: "center", gap: 12,
-                padding: "14px 14px", borderRadius: 13, border: "none", cursor: "pointer",
-                fontFamily: "'Figtree', sans-serif", fontSize: 14, fontWeight: 600,
-                background: on ? "#6366f1" : "transparent",
-                color: on ? "#fff" : "#2d4a6a",
-                transition: "all 0.2s ease", textAlign: "left",
-                boxShadow: on ? "0 4px 20px #6366f135" : "none",
-              }}
-                onMouseEnter={e => { if (!on) { e.currentTarget.style.background = "#1a2540"; e.currentTarget.style.color = "#94a3b8"; } }}
-                onMouseLeave={e => { if (!on) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#2d4a6a"; } }}
-              >
-                <span style={{ fontSize: 19, width: 24, textAlign: "center", flexShrink: 0 }}>{item.icon}</span>
-                <span className="hide-sm">{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+      <div className="flo-root">
+        <aside className="flo-sidebar">
+          <div style={{ marginBottom: 48 }}>
+            <p style={{ fontFamily: "'Fraunces', serif", fontSize: 30, fontWeight: 700, color: "#f8fafc", letterSpacing: "-0.02em" }}>
+              flo<span style={{ color: "#6366f1" }}>.</span>
+            </p>
+            <p style={{ fontSize: 10, color: "#1e3a5f", letterSpacing: "0.14em", textTransform: "uppercase", marginTop: 4, fontWeight: 700 }}>Finance Tracker</p>
+          </div>
 
-        <div className="hide-sm" style={{ borderTop: "1px solid #1a2540", paddingTop: 22, marginTop: 22 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{
-              width: 40, height: 40, borderRadius: 12, flexShrink: 0,
-              background: "linear-gradient(135deg, #6366f1, #818cf8)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 15, color: "#fff", fontWeight: 800,
-            }}>N</div>
-            <div>
-              <p style={{ fontSize: 13, fontWeight: 700, color: "#e2e8f0" }}>Nancy Ayoola</p>
-              <p style={{ fontSize: 11, color: "#2d4a6a", marginTop: 2 }}>Personal account</p>
+          <div style={{
+            background: "linear-gradient(145deg, #1a2540 0%, #111d30 100%)",
+            borderRadius: 20, padding: "24px 20px", marginBottom: 36,
+            border: "1px solid #1e3050", position: "relative", overflow: "hidden",
+          }}>
+            <div style={{ position: "absolute", top: -20, right: -20, width: 90, height: 90, background: "#6366f118", borderRadius: "50%", pointerEvents: "none" }} />
+            <p style={{ fontSize: 10, color: "#2d4a6a", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700, marginBottom: 10 }}>Net Balance</p>
+            <p style={{ fontFamily: "'Fraunces', serif", fontSize: 28, fontWeight: 700, letterSpacing: "-0.02em", color: balance >= 0 ? "#818cf8" : "#f87171", marginBottom: 20 }}>
+              {balance >= 0 ? "" : "−"}{fmt(balance)}
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              {[{ label: "In", val: fmt(income), color: "#34d399" }, { label: "Out", val: fmt(expenses), color: "#f87171" }].map(r => (
+                <div key={r.label} style={{ background: "#0f1623", borderRadius: 11, padding: "11px 13px" }}>
+                  <p style={{ fontSize: 10, color: "#2d4a6a", letterSpacing: "0.1em", fontWeight: 700 }}>{r.label}</p>
+                  <p style={{ fontFamily: "'Fraunces', serif", fontSize: 14, fontWeight: 700, color: r.color, marginTop: 4 }}>{r.val}</p>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-      </aside>
 
-      <main className="flo-main" style={{ flex: 1, padding: "48px 44px", overflowY: "auto", maxHeight: "100vh" }}>
-        {active === "dashboard" && <Dashboard transactions={txs} onNavigate={setActive} />}
-        {active === "transactions" && <TransactionsPage transactions={txs} onDelete={del} />}
-        {active === "add" && <AddForm onAdd={add} />}
-      </main>
+          <nav style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1 }}>
+            <p style={{ fontSize: 10, color: "#1e3050", letterSpacing: "0.14em", textTransform: "uppercase", fontWeight: 700, marginBottom: 12, paddingLeft: 14 }}>Navigation</p>
+            {NAV.map(item => {
+              const on = active === item.id;
+              return (
+                <button key={item.id} onClick={() => setActive(item.id)} style={{
+                  display: "flex", alignItems: "center", gap: 12,
+                  padding: "14px 14px", borderRadius: 13, border: "none", cursor: "pointer",
+                  fontFamily: "'Figtree', sans-serif", fontSize: 14, fontWeight: 600,
+                  background: on ? "#6366f1" : "transparent",
+                  color: on ? "#fff" : "#2d4a6a",
+                  transition: "all 0.2s ease", textAlign: "left",
+                  boxShadow: on ? "0 4px 20px #6366f135" : "none",
+                }}
+                  onMouseEnter={e => { if (!on) { e.currentTarget.style.background = "#1a2540"; e.currentTarget.style.color = "#94a3b8"; } }}
+                  onMouseLeave={e => { if (!on) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "#2d4a6a"; } }}
+                >
+                  <span style={{ fontSize: 19, width: 24, textAlign: "center", flexShrink: 0 }}>{item.icon}</span>
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div style={{ borderTop: "1px solid #1a2540", paddingTop: 22, marginTop: 22 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <div style={{ width: 40, height: 40, borderRadius: 12, flexShrink: 0, background: "linear-gradient(135deg, #6366f1, #818cf8)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, color: "#fff", fontWeight: 800 }}>N</div>
+              <div>
+                <p style={{ fontSize: 13, fontWeight: 700, color: "#e2e8f0" }}>Nancy Ayoola</p>
+                <p style={{ fontSize: 11, color: "#2d4a6a", marginTop: 2 }}>Personal account</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main className="flo-main">
+          {active === "dashboard" && <Dashboard transactions={txs} onNavigate={setActive} />}
+          {active === "transactions" && <TransactionsPage transactions={txs} onDelete={del} />}
+          {active === "add" && <AddForm onAdd={add} />}
+        </main>
+      </div>
+
+      <nav className="flo-bottom-nav">
+        {NAV.map(item => {
+          const on = active === item.id;
+          return (
+            <button key={item.id} onClick={() => handleNav(item.id)} style={{
+              flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+              padding: "12px 8px 10px", gap: 4, border: "none", cursor: "pointer",
+              background: "transparent", fontFamily: "'Figtree', sans-serif", transition: "all 0.2s",
+            }}>
+              <span style={{ fontSize: 22, color: on ? "#6366f1" : "#2d4a6a" }}>{item.icon}</span>
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: on ? "#6366f1" : "#2d4a6a" }}>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }
